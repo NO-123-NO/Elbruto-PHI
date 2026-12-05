@@ -123,13 +123,15 @@ Ve a **Actions → ElBruto PHI → Run workflow**. Opciones:
 | `accion` | `entrenar` (gastar combates), `subir` (crear + entrenar hasta un nivel), `crear`, `estado` |
 | `nivel` | nivel objetivo del maestro, solo en `subir` |
 | `maximo` | alumnos nuevos **por worker** (con 5 workers, hasta 5 × este número) |
-| `hilos` | peticiones simultáneas dentro de cada worker (2–3 está bien) |
+| `hilos` | peticiones simultáneas dentro de cada worker (5 para los 5.449 de PHI; 2–3 si el servidor se queja) |
 
-Para subir de nivel: `accion=subir`, `nivel=150`, `maximo=10`, `hilos=2`.
+Para subir de nivel: `accion=subir`, `nivel=150`, `maximo=10`, `hilos=5`.
 Cuando llegue al nivel (o se acabe el cupo), cambia a `accion=entrenar` para el día a día.
 
-El workflow también corre solo **todos los días a las 11:00 UTC** (~07:00–08:00 en Chile)
-con `accion=entrenar`.
+El workflow también corre solo **todos los días a las 11:00 y 17:00 UTC**
+(~07:00–08:00 y 13:00–14:00 en Chile) con `accion=entrenar`. Si el primero falla o se
+corta por el límite de 6 h, el segundo retoma; el estado se guarda cada 2 minutos y el
+candado de concurrencia evita que se pisen.
 
 ---
 
@@ -197,7 +199,8 @@ Nunca mezcles esto con un repo público.
   nuevos quedarían repartidos en dos estados distintos y se desincronizan. Elige una sola
   fuente de verdad.
 - **Sé amable con el servidor.** Es un proyecto de fans. El objetivo del reparto no es
-  martillar más fuerte, sino repartir *alumnos distintos* entre workers. Mantén `hilos=2–3`.
+  martillar más fuerte, sino repartir *alumnos distintos* entre workers. Para PHI usa
+  `hilos=5`; si el servidor devuelve 429 o pide verificación, baja a 2–3.
 - **Minutos:** repo público = ilimitado; repo privado = 2.000 min/mes.
 - **Cron:** GitHub desactiva los workflows programados tras ~60 días sin actividad en el
   repo. Un commit o una corrida manual lo reactivan.
