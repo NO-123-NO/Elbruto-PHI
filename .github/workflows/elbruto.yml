@@ -44,12 +44,6 @@ on:
         description: "Prefijo de los nombres nuevos"
         required: false
         default: "phi_"
-  schedule:
-    # Entrenar cada hora a los :20 (50 min de trabajo + 5-10 de descanso).
-    - cron: "20 9-23,0-7 * * *"
-    # 08:20 UTC = 05:20 Chile: después del reset del cupo diario, crear + entrenar.
-    - cron: "20 8 * * *"
-
 permissions:
   contents: write
 
@@ -65,9 +59,9 @@ jobs:
     timeout-minutes: 350
     strategy:
       fail-fast: false
-      max-parallel: 5
+      max-parallel: 2
       matrix:
-        shard: [0, 1, 2, 3, 4]
+        shard: [0, 1]
     steps:
       - name: Descargar repo
         uses: actions/checkout@v4
@@ -105,6 +99,7 @@ jobs:
           ACCION: ${{ steps.modo.outputs.accion }}
           HILOS: ${{ github.event.inputs.hilos || '10' }}
           MAX_MINUTOS: ${{ github.event.inputs.max_minutos || '50' }}
+          CICLOS: "1"
           NIVEL: ${{ github.event.inputs.nivel || '999999' }}
           MAXIMO: ${{ github.event.inputs.maximo || '2000' }}
           CANTIDAD: ${{ github.event.inputs.cantidad || '10' }}
